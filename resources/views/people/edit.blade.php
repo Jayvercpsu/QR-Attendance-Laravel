@@ -2,6 +2,7 @@
 
 @section('title', 'Edit Person')
 @section('subtitle', 'Update the person\'s full name — the QR code stays the same')
+@section('back-url', route('people.index'))
 
 @section('content')
     <div class="mx-auto max-w-2xl">

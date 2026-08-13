@@ -2,6 +2,7 @@
 
 @section('title', 'Add Person')
 @section('subtitle', 'Register a new person and generate their unique QR code')
+@section('back-url', route('people.index'))
 
 @section('content')
     <div class="mx-auto max-w-2xl">

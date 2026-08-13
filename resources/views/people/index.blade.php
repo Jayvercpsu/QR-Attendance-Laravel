@@ -65,8 +65,18 @@
                                 </td>
                                 <td class="hidden px-5 py-4 text-slate-500 sm:table-cell">{{ $person->created_at->format('M d, Y') }}</td>
                                 <td class="px-5 py-4">
+                                    <div id="qr-source-{{ $person->id }}" class="hidden">
+                                        @include('partials.qr-code', ['person' => $person, 'size' => 240, 'class' => 'h-52 w-52'])
+                                    </div>
                                     <div class="flex items-center justify-end gap-1.5">
-                                        <a href="{{ route('people.show', $person) }}" class="rounded-lg p-2 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600" title="View & QR code">
+                                        <button type="button"
+                                            data-qr-button="qr-source-{{ $person->id }}"
+                                            data-qr-name="{{ $person->full_name }}"
+                                            data-qr-token="{{ $person->qr_code }}"
+                                            class="rounded-lg p-2 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600" title="View QR Code">
+                                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"/></svg>
+                                        </button>
+                                        <a href="{{ route('people.show', $person) }}" class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" title="View Person">
                                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
                                         </a>
                                         <a href="{{ route('people.edit', $person) }}" class="rounded-lg p-2 text-slate-400 transition hover:bg-amber-50 hover:text-amber-600" title="Edit">
@@ -97,4 +107,53 @@
             </div>
         @endif
     </div>
+
+    {{-- QR Code modal --}}
+    <div id="qr-modal" class="fixed inset-0 z-[95] hidden flex items-center justify-center p-4 print:hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" data-qr-close></div>
+        <div class="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
+            <button type="button" data-qr-close class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+            </button>
+            <div class="text-center">
+                <h3 id="qr-modal-name" class="text-lg font-bold text-slate-900"></h3>
+                <p class="mt-1 text-xs text-slate-400">Scan this code to record attendance</p>
+                <div class="mx-auto mt-5 w-fit rounded-xl border border-slate-100 p-3">
+                    <img id="qr-modal-image" src="" alt="QR code" class="h-52 w-52">
+                </div>
+                <p id="qr-modal-token" class="mt-4 break-all font-mono text-[10px] text-slate-400"></p>
+            </div>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('qr-modal');
+            const modalImage = document.getElementById('qr-modal-image');
+            const modalName = document.getElementById('qr-modal-name');
+            const modalToken = document.getElementById('qr-modal-token');
+
+            document.querySelectorAll('[data-qr-button]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const source = document.getElementById(btn.dataset.qrButton);
+                    const sourceImg = source ? source.querySelector('img') : null;
+                    if (!sourceImg) return;
+                    modalImage.src = sourceImg.src;
+                    modalName.textContent = btn.dataset.qrName;
+                    modalToken.textContent = btn.dataset.qrToken;
+                    modal.classList.remove('hidden');
+                });
+            });
+
+            document.querySelectorAll('[data-qr-close]').forEach((el) => {
+                el.addEventListener('click', () => modal.classList.add('hidden'));
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') modal.classList.add('hidden');
+            });
+        });
+    </script>
+@endpush

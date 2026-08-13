@@ -2,6 +2,7 @@
 
 @section('title', $person->full_name)
 @section('subtitle', 'Person details & permanent QR code')
+@section('back-url', route('people.index'))
 
 @section('content')
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">

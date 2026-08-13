@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --color-brand-50: #eef7ff;
+    --color-brand-100: #d9ecff;
+    --color-brand-200: #bcdfff;
+    --color-brand-300: #8eccff;
+    --color-brand-400: #59b0ff;
+    --color-brand-500: #338dff;
+    --color-brand-600: #1d6bf5;
+    --color-brand-700: #1554e1;
+    --color-brand-800: #1845b6;
+    --color-brand-900: #1a3e8f;
+    --color-brand-950: #152757;
+}
+
+::selection {
+    background-color: var(--color-brand-600);
+    color: #fff;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    @apply bg-slate-100 text-slate-800 antialiased;
+}
+
+/* Toast animation */
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateX(1.25rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.toast-item {
+    animation: toast-in 0.25s ease-out both;
+}
+
+@keyframes modal-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(0.5rem);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.modal-panel {
+    animation: modal-pop 0.18s ease-out both;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fade-in {
+    animation: fade-in 0.2s ease-out both;
+}
+
+/* Scan frame pulse */
+@keyframes scan-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px rgba(51, 141, 255, 0.9);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(51, 141, 255, 0.35);
+    }
+}
+
+.scan-frame {
+    animation: scan-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes scanline {
+    0% {
+        top: 0%;
+    }
+    50% {
+        top: calc(100% - 4px);
+    }
+    100% {
+        top: 0%;
+    }
+}
+
+.scanline {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #59b0ff, transparent);
+    animation: scanline 2.2s ease-in-out infinite;
+}
+
+/* Print styles for QR cards */
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .print-area {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .print-card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
+
+/* html5-qrcode element styling */
+#qr-reader {
+    border: none !important;
+    border-radius: 1rem !important;
+    overflow: hidden;
+    background: #0f172a !important;
+}
+
+#qr-reader video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 1rem;
+    display: block !important;
+}
+
+#qr-reader__scan_region {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+}
+
+#qr-reader__dashboard {
+    padding-top: 0.5rem !important;
+}
+
+#qr-reader__status_span {
+    background: transparent !important;
+    color: #334155 !important;
+    border: none !important;
+}
+
+#qr-reader__dashboard_section_sr {
+    color: #94a3b8 !important;
+    font-size: 12px !important;
+}
+
+#qr-reader__dashboard_section_swaplink {
+    @apply text-brand-600 hover:text-brand-800 font-medium;
+}
